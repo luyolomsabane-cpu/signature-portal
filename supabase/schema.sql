@@ -171,36 +171,24 @@ create policy followers_read on public.followers for select using (public.is_mem
 drop policy if exists followers_write on public.followers;
 create policy followers_write on public.followers for all using (public.is_owner()) with check (public.is_owner());
 
--- ---------- Starting content ----------
-insert into public.knowledge (kind, title, body)
-select * from (values
- ('Price guide', '2026 Wedding Investment Guide', E'Photography: Azalea R7 800 (6 hrs, about 400 images), Magnolia R11 100 (8 hrs, about 650 images, 28-page book).\nVideo: Azalea R7 200, Magnolia R13 600.\nPhoto and video: Azalea R15 000, Magnolia R25 600.\nExtras: engagement shoot R1 300, extra hour photo R1 300, extra hour video R1 500. Travel R9/km outside PE.\nPayment: 25% reserves the date, 50% at least 30 days before, balance 14 days before.'),
- ('Price guide', '2026 Special Occasions Price Guide', E'Photo or video: Classic R1 500 (1 hr), Gold R4 500 (3 hrs), Platinum R7 500 (5 hrs).\nBoth together: R3 000, R9 000, R15 000.\nStudio: R1 600 for 1 hour.\nPhotobook R750, extra pages R30, extra photographer or videographer R1 000/hr.\nBooking: 50% deposit, balance on the day.'),
- ('Email template', 'Enquiry reply', E'Hi {first},\n\nThank you for reaching out to us. Kindly find attached our price guide for {service}.\n\nLet us know what you decide, and we will check the date for you.\n\nLooking forward to hearing from you.\n\nKind regards\nLuyolo and Sally'),
- ('Email template', 'Sneak peek ready', E'Hi {first},\n\nYour sneak peek is ready. We loved being part of your special day.\n\nThe full gallery will follow, and we will let you know as soon as it is ready.\n\nKind regards\nLuyolo and Sally'),
- ('Email template', 'Invoice', E'Hi {first},\n\nKindly find attached your invoice. The deposit secures your date.\n\nOnce it is in, we will set up a meeting to plan the day.\n\nKind regards\nLuyolo and Sally'),
- ('Checklist', 'Wedding day checklist', E'Brief, timeline and venue confirmed in writing\nDeposit and 50% payment received\nBatteries charged, cards formatted, backups packed\nShot list from the couple\nArrive 30 minutes early\nBack up cards the same night'),
- ('Checklist', 'Corporate job checklist', E'Brief, date, location and start time in writing\nPurchase order or deposit received\nContact person and number on the day\nDelivery format agreed\nInvoice sent the day after the shoot')
-) as v(kind, title, body)
-where not exists (select 1 from public.knowledge);
+-- ---------- Settings such as the revenue goal (owners only) ----------
+create table if not exists public.settings (
+  key text primary key,
+  value numeric(14,2) not null
+);
 
-insert into public.recurring_costs (name, amount, category, start_date)
-select * from (values
- ('Adobe Lightroom (1TB)', 157.55, 'Software and subscriptions', date '2026-01-16'),
- ('Axxess Windows Hosting XL (signaturefp.co.za)', 325, 'Internet, hosting and phone', date '2026-01-18'),
- ('Axxess Max Home Internet Combo', 699, 'Internet, hosting and phone', date '2026-01-18'),
- ('Pixieset Suite Pro', 887, 'Software and subscriptions', date '2026-01-12'),
- ('Car installment', 4458, 'Travel and fuel', date '2026-01-01'),
- ('Car insurance', 770.91, 'Travel and fuel', date '2026-01-01'),
- ('Equipment insurance', 880, 'Equipment and gear', date '2026-01-01'),
- ('Fuel (monthly estimate)', 2000, 'Travel and fuel', date '2026-01-01')
-) as v(name, amount, category, start_date)
-where not exists (select 1 from public.recurring_costs);
+alter table public.settings enable row level security;
+drop policy if exists settings_all on public.settings;
+create policy settings_all on public.settings for all using (public.is_owner()) with check (public.is_owner());
+
+-- ---------- Starting content ----------
+-- Prices, costs, templates and the revenue goal are not kept in this repository.
+-- Copy private-seed.example.sql to private-seed.sql (ignored by git), fill it in,
+-- and run it in the SQL Editor after this file.
 
 -- ---------- Your team ----------
--- Replace the emails below with the Google accounts each person signs in with, then run again.
+-- Add the Google account each person signs in with. Run this in the SQL Editor; don't save real emails here.
 -- insert into public.team (email, name, role) values
---   ('luyolo@example.com', 'Luyolo', 'owner'),
---   ('sally@example.com', 'Sally', 'owner'),
---   ('lihle@example.com', 'Lihle', 'assistant')
+--   ('owner@example.com', 'Owner name', 'owner'),
+--   ('assistant@example.com', 'Assistant name', 'assistant')
 -- on conflict (email) do update set name = excluded.name, role = excluded.role;

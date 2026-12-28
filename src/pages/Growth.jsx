@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../supabase.js'
 import { Modal, Field } from '../components/ui.jsx'
-import { GOAL, SOURCES, PLATFORMS } from '../config.js'
+import { SOURCES, PLATFORMS } from '../config.js'
 import { R, ymd, today, financialYear, fmtLong } from '../util.js'
 
 export default function Growth({ data, owner, reload, notify }) {
@@ -9,7 +9,8 @@ export default function Growth({ data, owner, reload, notify }) {
   const [f, setF] = useState({ platform: PLATFORMS[0], month: ymd(today()).slice(0, 7), count: '' })
   const fy = financialYear(), fs = ymd(fy.start), t = ymd(today())
   const income = data.payments.filter((p) => p.paid_on >= fs && p.paid_on <= t).reduce((s, p) => s + Number(p.amount), 0)
-  const done = (today() - fy.start) / (fy.end - fy.start), pace = GOAL * done
+  const goal = Number(data.settings.find((s) => s.key === 'revenue_goal')?.value) || 0
+  const done = (today() - fy.start) / (fy.end - fy.start), pace = goal * done
   const monthsLeft = Math.max(0, Math.ceil((fy.end - today()) / (30.44 * 864e5)))
   const fyJobs = data.jobs.filter((j) => j.created_at.slice(0, 10) >= fs)
   const booked = fyJobs.filter((j) => j.stage >= 2).length
@@ -19,8 +20,9 @@ export default function Growth({ data, owner, reload, notify }) {
   return <>
     <h2>Growth</h2>
     <div className="grid">
-      {owner && <div className="box"><h3>Towards {R(GOAL)}</h3><p className="big">{R(income)}</p><div className="bar"><i style={{ width: Math.min(100, (income / GOAL) * 100) + '%' }} /></div>
-        <p className="muted">Financial year {fmtLong(fy.start)} to {fmtLong(new Date(fy.end - 864e5))}. {Math.round((income / GOAL) * 100)}% of the goal, {R(Math.max(0, GOAL - income))} to go with about {monthsLeft} month{monthsLeft === 1 ? '' : 's'} left. {income >= pace ? 'Ahead of pace.' : 'Behind pace by ' + R(pace - income) + '.'}</p></div>}
+      {owner && goal > 0 && <div className="box"><h3>Towards {R(goal)}</h3><p className="big">{R(income)}</p><div className="bar"><i style={{ width: Math.min(100, (income / goal) * 100) + '%' }} /></div>
+        <p className="muted">Financial year {fmtLong(fy.start)} to {fmtLong(new Date(fy.end - 864e5))}. {Math.round((income / goal) * 100)}% of the goal, {R(Math.max(0, goal - income))} to go with about {monthsLeft} month{monthsLeft === 1 ? '' : 's'} left. {income >= pace ? 'Ahead of pace.' : 'Behind pace by ' + R(pace - income) + '.'}</p></div>}
+      {owner && !goal && <div className="box"><h3>Income this financial year</h3><p className="big">{R(income)}</p><p className="muted">Add a revenue_goal in the settings table to track progress.</p></div>}
       <div className="box"><h3>Enquiries that became bookings</h3><p className="big">{fyJobs.length ? Math.round((booked / fyJobs.length) * 100) + '%' : '—'}</p><p className="muted">{booked} of {fyJobs.length} jobs added this financial year were booked with a deposit.</p></div>
     </div>
     <div className="grid" style={{ marginTop: 16 }}>
