@@ -1,5 +1,5 @@
-// Business rules chosen by Luyolo. Change them here.
-export const GOAL = 500000            // revenue goal per financial year (rand)
+// Business rules. Change them here.
+// The revenue goal is private, so it lives in the database (settings table), not here.
 export const SATURDAY_LIMIT = 2       // warn above this many Saturday shoots a month
 export const CORPORATE_DAYS = 7       // flag corporate invoices unpaid after this many days
 export const FY_START_MONTH = 3       // financial year starts 1 March

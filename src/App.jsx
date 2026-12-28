@@ -37,9 +37,9 @@ export default function App() {
     if (!me) return
     const q = (t, order) => supabase.from(t).select('*').order(order || 'id')
     const parts = { jobs: q('jobs', 'shoot_date'), knowledge: q('knowledge', 'title'), followers: q('followers', 'month') }
-    if (owner) Object.assign(parts, { money: q('job_money', 'job_id'), payments: q('payments', 'paid_on'), expenses: q('expenses', 'spent_on'), recurring: q('recurring_costs', 'name'), deadlines: q('deadlines', 'due_date') })
+    if (owner) Object.assign(parts, { money: q('job_money', 'job_id'), payments: q('payments', 'paid_on'), expenses: q('expenses', 'spent_on'), recurring: q('recurring_costs', 'name'), deadlines: q('deadlines', 'due_date'), settings: q('settings', 'key') })
     const keys = Object.keys(parts), res = await Promise.all(Object.values(parts))
-    const out = { money: [], payments: [], expenses: [], recurring: [], deadlines: [] }
+    const out = { money: [], payments: [], expenses: [], recurring: [], deadlines: [], settings: [] }
     keys.forEach((k, i) => { out[k] = res[i].data || []; if (res[i].error) console.error(k, res[i].error) })
     setData(out)
   }, [me, owner])
@@ -50,7 +50,7 @@ export default function App() {
   if (!configured) return <div className="center"><div className="login box"><h1>Almost there</h1><p>The portal isn't connected to its database yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see README.md).</p></div></div>
   if (session === undefined || (session && me === undefined)) return <div className="center"><p className="muted">Loading…</p></div>
   if (!session) return <div className="center"><div className="login box"><div className="logo">Signature<small>Film &amp; Photo · operations</small></div><h1>Sign in</h1><p className="muted">Use the Google account the team added for you.</p><button className="pri" onClick={signInWithGoogle}>Sign in with Google</button></div></div>
-  if (!me) return <div className="center"><div className="login box"><h1>No access yet</h1><p>{session.user.email} isn't on the team list. Ask Luyolo or Sally to add you.</p><button onClick={() => { clearGoogleToken(); supabase.auth.signOut() }}>Sign out</button></div></div>
+  if (!me) return <div className="center"><div className="login box"><h1>No access yet</h1><p>{session.user.email} isn't on the team list. Ask an owner to add you.</p><button onClick={() => { clearGoogleToken(); supabase.auth.signOut() }}>Sign out</button></div></div>
 
   const tabs = TABS.filter(([k]) => owner || !OWNER_TABS.includes(k))
   const cur = tabs.some(([k]) => k === tab) ? tab : 'home'
